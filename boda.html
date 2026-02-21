@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sofía & Mateo — Nuestra Boda</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600&family=Lato:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --cream:   #faf6f0;
+      --ivory:   #f5ede0;
+      --blush:   #d4a5a0;
+      --rose:    #b07070;
+      --gold:    #c9a96e;
+      --gold-lt: #e8d4aa;
+      --deep:    #2c1810;
+      --brown:   #6b4a3a;
+      --text:    #3d2317;
+      --muted:   #8a6a5a;
+      --white:   #ffffff;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ---- GLOBAL TEXTURE OVERLAY ---- */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ---- PETALS ---- */
+    .petals-wrap {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      width: 12px; height: 16px;
+      background: radial-gradient(ellipse at 40% 40%, rgba(212,165,160,0.9), rgba(176,112,112,0.4));
+      border-radius: 100% 0 100% 0;
+      animation: petalFall linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes petalFall {
+      0%   { transform: translateY(-30px) rotateZ(0deg) rotateX(0deg); opacity: 0; }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.4; }
+      100% { transform: translateY(105vh) rotateZ(360deg) rotateX(180deg) translateX(60px); opacity: 0; }
+    }
+
+    /* ---- PAGE ---- */
+    .page { position: relative; z-index: 2; }
+
+    /* ---- HERO ---- */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 32px;
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(201,169,110,0.15) 0%, transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(212,165,160,0.12) 0%, transparent 55%),
+        var(--cream);
+      overflow: hidden;
+    }
+
+    /* Decorative corner ornaments */
+    .corner {
+      position: absolute;
+      width: 120px; height: 120px;
+      opacity: 0.25;
+    }
+    .corner-tl { top: 24px; left: 24px; }
+    .corner-tr { top: 24px; right: 24px; transform: scaleX(-1); }
+    .corner-bl { bottom: 24px; left: 24px; transform: scaleY(-1); }
+    .corner-br { bottom: 24px; right: 24px; transform: scale(-1); }
+
+    .hero-ring {
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,169,110,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 28px;
+      position: relative;
+      animation: ringAppear 1.4s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    .hero-ring::before {
+      content: '';
+      position: absolute;
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      border: 1px dashed rgba(201,169,110,0.2);
+    }
+
+    .hero-ring::after {
+      content: '';
+      position: absolute;
+      width: 160px; height: 160px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,169,110,0.15);
+    }
+
+    @keyframes ringAppear {
+      from { opacity: 0; transform: scale(0.7) rotate(-20deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .hero-ring-inner { font-size: 2.6rem; position: relative; z-index: 1; }
+
+    .hero-pre {
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 1s ease both 0.4s;
+    }
+
+    .hero-names {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3.5rem, 10vw, 7.5rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--deep);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 1.1s cubic-bezier(0.22,1,0.36,1) both 0.5s;
+    }
+
+    .hero-ampersand {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 4rem);
+      color: var(--gold);
+      margin: 4px 0;
+      font-style: normal;
+      font-weight: 300;
+    }
+
+    .hero-date-line {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(0.75rem, 2vw, 0.88rem);
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      margin-top: 24px;
+      margin-bottom: 8px;
+      opacity: 0;
+      animation: fadeUp 1s ease both 0.7s;
+    }
+
+    .hero-gold-line {
+      width: 200px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 20px auto;
+      opacity: 0;
+      animation: fadeUp 1s ease both 0.9s;
+    }
+
+    .hero-location {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--brown);
+      letter-spacing: 0.05em;
+      opacity: 0;
+      animation: fadeUp 1s ease both 1.1s;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 36px; left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--muted);
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 1s ease both 1.5s;
+    }
+
+    .scroll-arrow {
+      width: 1px; height: 36px;
+      background: linear-gradient(180deg, var(--gold), transparent);
+      margin: 10px auto 0;
+      animation: scrollBounce 2s ease-in-out infinite;
+    }
+
+    @keyframes scrollBounce {
+      0%, 100% { transform: scaleY(1); opacity: 1; }
+      50%       { transform: scaleY(1.3); opacity: 0.5; }
+    }
+
+    /* ---- SHARED SECTION STYLES ---- */
+    .wedding-section {
+      padding: 100px 32px;
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+    }
+
+    .section-ornament {
+      font-size: 1.2rem;
+      color: var(--gold);
+      letter-spacing: 0.3em;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--deep);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .gold-rule {
+      width: 80px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 20px auto;
+    }
+
+    .section-body {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.85;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ---- DETAILS GRID ---- */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2px;
+      margin-top: 60px;
+      border: 1px solid rgba(201,169,110,0.2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .detail-cell {
+      background: rgba(201,169,110,0.04);
+      padding: 40px 28px;
+      border: 1px solid rgba(201,169,110,0.15);
+      transition: background 0.3s;
+    }
+
+    .detail-cell:hover { background: rgba(201,169,110,0.09); }
+
+    .detail-icon { font-size: 1.8rem; margin-bottom: 14px; display: block; }
+
+    .detail-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .detail-value {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.15rem;
+      color: var(--deep);
+      font-style: italic;
+      line-height: 1.5;
+    }
+
+    /* ---- TIMELINE ---- */
+    .timeline {
+      position: relative;
+      padding: 0 0 0 40px;
+      text-align: left;
+      max-width: 560px;
+      margin: 50px auto 0;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 8px; top: 8px; bottom: 8px;
+      width: 1px;
+      background: linear-gradient(180deg, var(--gold), var(--blush), transparent);
+    }
+
+    .tl-item {
+      position: relative;
+      padding: 0 0 36px 24px;
+      opacity: 0;
+      transform: translateX(-16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .tl-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -35px; top: 4px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--cream);
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .tl-dot::after {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+    }
+
+    .tl-time {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .tl-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-style: italic;
+      color: var(--deep);
+      margin-bottom: 4px;
+    }
+
+    .tl-desc {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ---- GALLERY MOOD ---- */
+    .mood-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-rows: 180px 180px;
+      gap: 8px;
+      margin-top: 50px;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .mood-cell {
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .mood-cell:first-child {
+      grid-row: 1 / 3;
+    }
+
+    .mood-cell-inner {
+      width: 100%; height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      transition: transform 0.6s ease;
+    }
+
+    .mood-cell:hover .mood-cell-inner { transform: scale(1.06); }
+
+    .mc-1 { background: linear-gradient(135deg, #e8d5c4, #d4b8a8); }
+    .mc-2 { background: linear-gradient(135deg, #f0e0d8, #dcc4bc); }
+    .mc-3 { background: linear-gradient(135deg, #e0d0c8, #cdb8b0); }
+    .mc-4 { background: linear-gradient(135deg, #f5e8e0, #e4cfc5); }
+    .mc-5 { background: linear-gradient(135deg, #ddd0c8, #c8b8b0); }
+
+    /* ---- DRESS CODE ---- */
+    .dresscode-section {
+      background:
+        radial-gradient(ellipse at 50% 50%, rgba(201,169,110,0.08) 0%, transparent 70%),
+        var(--ivory);
+      border-top: 1px solid rgba(201,169,110,0.2);
+      border-bottom: 1px solid rgba(201,169,110,0.2);
+    }
+
+    .palette-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin: 32px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .palette-swatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-color {
+      width: 52px; height: 52px;
+      border-radius: 50%;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      border: 2px solid rgba(255,255,255,0.6);
+      transition: transform 0.3s;
+    }
+
+    .swatch-color:hover { transform: scale(1.15); }
+
+    .swatch-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* ---- RSVP ---- */
+    .rsvp-section {
+      background:
+        linear-gradient(180deg, var(--cream), var(--ivory));
+    }
+
+    .rsvp-wrap {
+      max-width: 540px;
+      margin: 50px auto 0;
+      background: var(--white);
+      border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 2px;
+      padding: 50px 44px;
+      box-shadow: 0 20px 60px rgba(44,24,16,0.07);
+      position: relative;
+    }
+
+    .rsvp-wrap::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .rsvp-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--blush), transparent);
+    }
+
+    .form-label-w {
+      display: block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .form-input-w {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid rgba(201,169,110,0.25);
+      border-radius: 2px;
+      padding: 13px 16px;
+      color: var(--text);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.93rem;
+      outline: none;
+      transition: 0.3s;
+      margin-bottom: 20px;
+    }
+
+    .form-input-w:focus {
+      border-color: var(--gold);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(201,169,110,0.1);
+    }
+
+    .form-input-w::placeholder { color: rgba(107,74,58,0.4); }
+
+    .form-row-w {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 500px) {
+      .form-row-w { grid-template-columns: 1fr; }
+      .rsvp-wrap { padding: 36px 24px; }
+    }
+
+    .rsvp-attend-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .attend-btn {
+      padding: 12px;
+      border: 1px solid rgba(201,169,110,0.3);
+      border-radius: 2px;
+      background: var(--cream);
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .attend-btn.selected,
+    .attend-btn:hover {
+      background: var(--gold);
+      color: var(--white);
+      border-color: var(--gold);
+    }
+
+    .btn-submit-w {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--gold), #b89050);
+      color: var(--white);
+      border: none;
+      border-radius: 2px;
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 6px 20px rgba(201,169,110,0.3);
+    }
+
+    .btn-submit-w:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(201,169,110,0.45);
+    }
+
+    #rsvpConfirm {
+      text-align: center;
+      margin-top: 16px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--rose);
+      min-height: 24px;
+    }
+
+    /* ---- CLOSING ---- */
+    .closing-section {
+      padding: 80px 32px 100px;
+      text-align: center;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .closing-quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      font-style: italic;
+      font-weight: 300;
+      color: var(--brown);
+      line-height: 1.7;
+      margin-bottom: 28px;
+    }
+
+    .closing-names {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-style: italic;
+      color: var(--gold);
+    }
+
+    /* ---- FOOTER ---- */
+    .inv-footer {
+      text-align: center;
+      padding: 30px 24px 50px;
+      border-top: 1px solid rgba(201,169,110,0.2);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .inv-footer a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 400;
+    }
+
+    /* ---- INTERSECTION ---- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .wedding-section { padding: 70px 20px; }
+      .mood-gallery { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 140px); }
+      .mood-cell:first-child { grid-row: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Petals -->
+<div class="petals-wrap" id="petalsWrap"></div>
+
+<div class="page">
+
+  <!-- HERO -->
+  <section class="hero">
+    <!-- Corner ornaments -->
+    <svg class="corner corner-tl" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 10 L10 60 M10 10 L60 10" stroke="#c9a96e" stroke-width="1"/>
+      <path d="M10 10 L30 30" stroke="#c9a96e" stroke-width="0.5" stroke-dasharray="3,4"/>
+      <circle cx="10" cy="10" r="3" fill="#c9a96e"/>
+      <path d="M20 10 Q35 10 35 25 Q35 40 20 40" stroke="#c9a96e" stroke-width="0.7" fill="none"/>
+    </svg>
+    <svg class="corner corner-tr" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 10 L10 60 M10 10 L60 10" stroke="#c9a96e" stroke-width="1"/>
+      <path d="M10 10 L30 30" stroke="#c9a96e" stroke-width="0.5" stroke-dasharray="3,4"/>
+      <circle cx="10" cy="10" r="3" fill="#c9a96e"/>
+      <path d="M20 10 Q35 10 35 25 Q35 40 20 40" stroke="#c9a96e" stroke-width="0.7" fill="none"/>
+    </svg>
+    <svg class="corner corner-bl" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 10 L10 60 M10 10 L60 10" stroke="#c9a96e" stroke-width="1"/>
+      <circle cx="10" cy="10" r="3" fill="#c9a96e"/>
+    </svg>
+    <svg class="corner corner-br" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 10 L10 60 M10 10 L60 10" stroke="#c9a96e" stroke-width="1"/>
+      <circle cx="10" cy="10" r="3" fill="#c9a96e"/>
+    </svg>
+
+    <div class="hero-ring">
+      <span class="hero-ring-inner">💍</span>
+    </div>
+
+    <p class="hero-pre">Nos casamos</p>
+
+    <h1 class="hero-names">
+      Sofía
+      <span class="hero-ampersand">&amp;</span>
+      Mateo
+    </h1>
+
+    <div class="hero-gold-line"></div>
+
+    <p class="hero-date-line">Sábado · 20 de Septiembre · 2026</p>
+
+    <p class="hero-location">Hacienda Los Cipreses · Durango, México</p>
+
+    <div class="hero-scroll-hint">
+      Desplázate
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <!-- OUR STORY -->
+  <section class="wedding-section reveal">
+    <span class="section-ornament">— ✦ —</span>
+    <h2 class="section-title">Nuestra historia</h2>
+    <div class="gold-rule"></div>
+    <p class="section-body">
+      Todo comenzó en una tarde de otoño, cuando nuestras miradas se cruzaron por primera vez.
+      Desde ese instante, la vida tomó un color diferente. Hoy, después de compartir sueños,
+      aventuras y mil momentos irrepetibles, queremos celebrar el amor que nos une ante quienes
+      más amamos.
+    </p>
+
+    <div class="mood-gallery">
+      <div class="mood-cell"><div class="mood-cell-inner mc-1">🌸</div></div>
+      <div class="mood-cell"><div class="mood-cell-inner mc-2">🕊️</div></div>
+      <div class="mood-cell"><div class="mood-cell-inner mc-3">🌿</div></div>
+      <div class="mood-cell"><div class="mood-cell-inner mc-4">🌹</div></div>
+      <div class="mood-cell"><div class="mood-cell-inner mc-5">✨</div></div>
+    </div>
+  </section>
+
+  <!-- DETAILS -->
+  <section class="wedding-section reveal" style="background: var(--ivory); max-width:100%; padding: 100px 32px;">
+    <div style="max-width:900px; margin:0 auto; text-align:center;">
+      <span class="section-ornament">— ✦ —</span>
+      <h2 class="section-title">Los detalles del día</h2>
+      <div class="gold-rule"></div>
+
+      <div class="details-grid" style="max-width:800px; margin: 40px auto 0;">
+        <div class="detail-cell">
+          <span class="detail-icon">⛪</span>
+          <div class="detail-label">Ceremonia</div>
+          <div class="detail-value">Parroquia de<br/>Santo Tomás<br/><small style="font-size:0.85rem;">4:00 PM</small></div>
+        </div>
+        <div class="detail-cell">
+          <span class="detail-icon">🥂</span>
+          <div class="detail-label">Recepción</div>
+          <div class="detail-value">Hacienda<br/>Los Cipreses<br/><small style="font-size:0.85rem;">6:30 PM</small></div>
+        </div>
+        <div class="detail-cell">
+          <span class="detail-icon">📍</span>
+          <div class="detail-label">Dirección</div>
+          <div class="detail-value">Carretera Durango<br/>Km 12<br/><small style="font-size:0.85rem;">Durango, Dgo.</small></div>
+        </div>
+        <div class="detail-cell">
+          <span class="detail-icon">🌙</span>
+          <div class="detail-label">Confirmación</div>
+          <div class="detail-value">Antes del<br/>5 de Septiembre<br/><small style="font-size:0.85rem;">2026</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="wedding-section reveal">
+    <span class="section-ornament">— ✦ —</span>
+    <h2 class="section-title">El programa del día</h2>
+    <div class="gold-rule"></div>
+
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">4:00 PM</div>
+        <div class="tl-title">Ceremonia Religiosa</div>
+        <div class="tl-desc">El momento más sagrado. Parroquia de Santo Tomás.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">5:30 PM</div>
+        <div class="tl-title">Sesión de Fotos</div>
+        <div class="tl-desc">Jardines de la hacienda. ¡No faltes a las grupales!</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">6:30 PM</div>
+        <div class="tl-title">Cóctel de Bienvenida</div>
+        <div class="tl-desc">Canapés, bebidas y música en vivo en la terraza.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">8:00 PM</div>
+        <div class="tl-title">Cena & Primer Baile</div>
+        <div class="tl-desc">Menú de gala y el vals que soñamos toda la vida.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">10:00 PM</div>
+        <div class="tl-title">Pastel & Brindis</div>
+        <div class="tl-desc">Las palabras más especiales y el corte del pastel.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">10:30 PM</div>
+        <div class="tl-title">¡La Fiesta!</div>
+        <div class="tl-desc">Pista de baile abierta hasta que la noche nos lo permita.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DRESS CODE -->
+  <section class="wedding-section dresscode-section reveal" style="max-width:100%; padding: 100px 32px;">
+    <div style="max-width:700px; margin:0 auto; text-align:center;">
+      <span class="section-ornament">— ✦ —</span>
+      <h2 class="section-title">Código de Vestimenta</h2>
+      <div class="gold-rule"></div>
+      <p class="section-body">
+        La elegancia es nuestra invitada de honor. Te pedimos de manera muy especial
+        vestir con <em style="font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--deep);">Etiqueta Formal</em>.
+        Evita el color blanco en honor a la novia.
+      </p>
+
+      <div class="palette-row">
+        <div class="palette-swatch">
+          <div class="swatch-color" style="background:#c9a96e;"></div>
+          <span class="swatch-label">Dorado</span>
+        </div>
+        <div class="palette-swatch">
+          <div class="swatch-color" style="background:#d4a5a0;"></div>
+          <span class="swatch-label">Rosa</span>
+        </div>
+        <div class="palette-swatch">
+          <div class="swatch-color" style="background:#8fada8;"></div>
+          <span class="swatch-label">Salvia</span>
+        </div>
+        <div class="palette-swatch">
+          <div class="swatch-color" style="background:#7a8fa6;"></div>
+          <span class="swatch-label">Azul Pizarra</span>
+        </div>
+        <div class="palette-swatch">
+          <div class="swatch-color" style="background:#b5a898;"></div>
+          <span class="swatch-label">Beige</span>
+        </div>
+        <div class="palette-swatch">
+          <div class="swatch-color" style="background:#4a4a4a;"></div>
+          <span class="swatch-label">Negro</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RSVP -->
+  <section class="wedding-section rsvp-section reveal" style="max-width:100%; padding: 100px 32px;">
+    <div style="max-width:700px; margin:0 auto; text-align:center;">
+      <span class="section-ornament">— ✦ —</span>
+      <h2 class="section-title">Confirma tu Asistencia</h2>
+      <div class="gold-rule"></div>
+      <p class="section-body">Tu presencia es el regalo más grande que podemos recibir.</p>
+
+      <div class="rsvp-wrap">
+        <div class="form-row-w">
+          <div>
+            <label class="form-label-w">Nombre</label>
+            <input class="form-input-w" type="text" placeholder="Tu nombre" id="rsvpNombre" />
+          </div>
+          <div>
+            <label class="form-label-w">Apellido</label>
+            <input class="form-input-w" type="text" placeholder="Tu apellido" id="rsvpApellido" />
+          </div>
+        </div>
+
+        <label class="form-label-w">¿Asistirás?</label>
+        <div class="rsvp-attend-btns">
+          <button class="attend-btn" id="btnSi" onclick="setAttend(true)">Con todo gusto asistiré</button>
+          <button class="attend-btn" id="btnNo" onclick="setAttend(false)">Lamentablemente no podré</button>
+        </div>
+
+        <label class="form-label-w">Menú preferido</label>
+        <select class="form-input-w" id="menuPref">
+          <option value="">Selecciona una opción</option>
+          <option>🍖 Carne</option>
+          <option>🐟 Pescado</option>
+          <option>🌿 Vegetariano</option>
+        </select>
+
+        <button class="btn-submit-w" onclick="submitRsvp()">
+          Confirmar Asistencia
+        </button>
+
+        <p id="rsvpConfirm"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="closing-section reveal">
+    <div class="gold-rule"></div>
+    <br/>
+    <p class="closing-quote">
+      "El amor no se busca, se encuentra.<br/>
+      Y nosotros nos encontramos."
+    </p>
+    <div class="gold-rule"></div>
+    <br/>
+    <span class="closing-names">Sofía & Mateo · 20.09.2026</span>
+  </section>
+
+  <footer class="inv-footer">
+    <p>✦ Invitación digital creada por <a href="#">InvitacionesWeb 2026</a></p>
+  </footer>
+
+</div>
+
+<script>
+  // Petals
+  const petalsWrap = document.getElementById('petalsWrap');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.style.cssText = `
+      left: ${Math.random()*100}%;
+      top: ${Math.random()*-100}px;
+      animation-duration: ${Math.random()*14+10}s;
+      animation-delay: ${Math.random()*10}s;
+      width: ${Math.random()*8+8}px;
+      height: ${Math.random()*10+12}px;
+      transform: rotate(${Math.random()*360}deg);
+      opacity: 0;
+    `;
+    petalsWrap.appendChild(p);
+  }
+
+  // Reveal on scroll
+  const reveals = document.querySelectorAll('.reveal, .tl-item');
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => obs.observe(el));
+
+  // RSVP attend toggle
+  let attending = null;
+  function setAttend(val) {
+    attending = val;
+    document.getElementById('btnSi').classList.toggle('selected', val === true);
+    document.getElementById('btnNo').classList.toggle('selected', val === false);
+  }
+
+  function submitRsvp() {
+    const nombre = document.getElementById('rsvpNombre').value.trim();
+    const apellido = document.getElementById('rsvpApellido').value.trim();
+    const confirm = document.getElementById('rsvpConfirm');
+
+    if (!nombre) { confirm.textContent = 'Por favor ingresa tu nombre.'; confirm.style.color = 'var(--rose)'; return; }
+    if (attending === null) { confirm.textContent = 'Por favor indica si asistirás.'; confirm.style.color = 'var(--rose)'; return; }
+
+    if (attending) {
+      confirm.textContent = `¡Gracias, ${nombre}! Con ansias esperamos verte en nuestra boda. 🌸`;
+      confirm.style.color = 'var(--gold)';
+    } else {
+      confirm.textContent = `Lamentamos que no puedas estar, ${nombre}. Te llevaremos en el corazón.`;
+      confirm.style.color = 'var(--muted)';
+    }
+  }
+</script>
+</body>
+</html>
